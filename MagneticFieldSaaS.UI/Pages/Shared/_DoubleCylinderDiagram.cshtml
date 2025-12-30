@@ -1,0 +1,68 @@
+﻿@* Pages/Shared/_DoubleCylinderDiagram.cshtml *@
+<div class="card shadow-sm dc-diagram-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <strong>Double Cylinder Model</strong>
+            <div class="small text-muted">Thick-walled cylinder with opposite surface currents</div>
+        </div>
+
+@*         <div class="btn-group btn-group-sm" role="group" aria-label="Diagram view selector">
+            <button type="button"
+                    class="btn btn-outline-secondary active"
+                    data-dc-view="top">
+                Top view
+            </button>
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    data-dc-view="3d">
+                3D view
+            </button>
+        </div> *@
+    </div>
+
+    <div class="card-body">
+        <div class="dc-diagram-container">
+            <img src="~/images/s_fields/double_cilindre.gif" height="400px" />
+
+        </div>
+
+        <p class="text-muted small mt-2 mb-0">
+            If CurrentI is positive, then the direction of the
+            currents is as shown in the figure.
+        </p>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const card = document.querySelector('.dc-diagram-card');
+        if (!card) return;
+
+        const buttons = card.querySelectorAll('button[data-dc-view]');
+        const views = {
+            top: document.getElementById('dc-view-top'),
+            "3d": document.getElementById('dc-view-3d')
+        };
+
+        buttons.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const view = this.getAttribute('data-dc-view'); // "top" или "3d"
+
+                // переключаем active у кнопок
+                buttons.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                // показываем нужный view
+                Object.keys(views).forEach(key => {
+                    if (!views[key]) return;
+                    if (key === view) {
+                        views[key].classList.add('dc-view-active');
+                    } else {
+                        views[key].classList.remove('dc-view-active');
+                    }
+                });
+            });
+        });
+    });
+</script>
+

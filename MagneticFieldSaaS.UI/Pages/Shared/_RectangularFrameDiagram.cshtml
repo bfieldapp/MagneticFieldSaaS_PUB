@@ -1,0 +1,70 @@
+﻿@* Pages/Shared/_RectangularFrameDiagram.cshtml *@
+<div class="card shadow-sm rf-diagram-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <strong>Rectangular Frame Model</strong>
+            <div class="small text-muted">
+                Thin rectangular current loop in the XY plane
+            </div>
+        </div>
+
+@*         <div class="btn-group btn-group-sm" role="group" aria-label="Diagram view selector">
+            <button type="button"
+                    class="btn btn-outline-secondary active"
+                    data-rf-view="top">
+                Top view
+            </button>
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    data-rf-view="3d">
+                3D view
+            </button>
+        </div> *@
+    </div>
+
+    <div class="card-body">
+        <div class="rf-diagram-container">
+
+            <img src="~/images/s_fields/rectangularframe.gif" height="400px" />
+
+        </div>
+
+        <p class="text-muted small mt-2 mb-0">
+            The frame lies in the XY plane, lower-left corner at the origin. Current flows counter-clockwise.
+        </p>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const card = document.querySelector('.rf-diagram-card');
+        if (!card) return;
+
+        const buttons = card.querySelectorAll('button[data-rf-view]');
+        const views = {
+            top: document.getElementById('rf-view-top'),
+            "3d": document.getElementById('rf-view-3d')
+        };
+
+        buttons.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const view = this.getAttribute('data-rf-view'); // "top" или "3d"
+
+                // active у кнопок
+                buttons.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                // показать нужный view
+                Object.keys(views).forEach(key => {
+                    if (!views[key]) return;
+                    if (key === view) {
+                        views[key].classList.add('rf-view-active');
+                    } else {
+                        views[key].classList.remove('rf-view-active');
+                    }
+                });
+            });
+        });
+    });
+</script>
+

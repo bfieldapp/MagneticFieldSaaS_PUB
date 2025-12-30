@@ -1,0 +1,58 @@
+{
+    "Helix": {
+        "title": "Helix",
+        "icon": "🌀",
+        "badge": "Analytic formulas",
+        "action": "Open",
+        "subtitle": "Helical conductor",
+        "fullText": "The current path is represented as a helical curve described by the following parametric equations: 𝑥=𝑟*cos(𝑡), 𝑦=𝑟*sin(𝑡), 𝑧=𝑘*𝑟*𝑡  where: r is the radius, t is the angular parameter, k is the tangent of the helix pitch angle relative to the base of the cylinder on which the spiral is wound (analogous to y = kx). If k > 0, the helix is right-handed.If k < 0, the helix is left-handed. If k = 0, the helix degenerates into a circular loop. The magnetic field is computed using the Biot–Savart–Laplace law. The calculation is reduced to a single integral, which is evaluated using the Simpson method.",
+        "usage": "Uses Simpson integral"
+    },
+    "DoubleCylinder": {
+        "title": "Double Cylinder",
+        "icon": "🧯",
+        "badge": "Analytic formulas",
+        "action": "Open",
+        "subtitle": "Coaxial inner &amp; outer radii",
+        "fullText": "The model is represented as two current-carrying ribbons with opposite current directions, wound into circular loops and nested inside one another. An elementary current element is a circular ribbon of width dh. The magnetic field is computed using the Biot–Savart–Laplace law. The calculation is reduced to a double integral: an integral over the circumference, and an integral over the cylinder height h. One of the integrals has an analytical solution, while the second is evaluated using the Simpson method. This method can be applied to the calculation of solenoids and permanent magnets, which are represented as current ribbons.",
+        "usage": "Uses Simpson integral"
+    },
+    "RectangularFrame": {
+        "title": "Rectangular Frame",
+        "icon": "🧱",
+        "badge": "Analytic formulas",
+        "action": "Open",
+        "subtitle": "Thin rectangular loop",
+        "fullText": "The model is represented as a rectangular current loop, where the current element is modeled as an infinitesimal straight line segment. The magnetic field is computed using the Biot–Savart–Laplace law. The calculation is reduced to single integrals, which have analytical solutions. As a result, the final expressions are given in terms of elementary functions.",
+        "usage": "Elementary functions"
+    },
+    "RectangularFrameRibbon": {
+        "title": "Rectangular Frame Ribbon",
+        "icon": "📦",
+        "badge": "Analytic formulas",
+        "action": "Open",
+        "subtitle": "Finite thickness",
+        "fullText": "The model is represented as a current-carrying ribbon formed into a rectangular loop. Each differential current element is a thin rectangular ribbon segment of width dc. The magnetic field is computed using the Biot–Savart–Laplace law. The calculation reduces to a double integral: one integral over the rectangular contour and one over the ribbon width C. Both integrals admit analytical solutions, so the resulting field expressions are written entirely in terms of elementary functions.",
+        "usage": "Elementary functions"
+    },
+    "ArchimedesSpiral": {
+        "title": "Archimedes Spiral",
+        "icon": "🌀",
+        "badge": "Analytic formulas",
+        "action": "Open",
+        "subtitle": "Planar spiral (XY plane)",
+        "fullText": "The model is a planar Archimedean spiral in the XY plane defined by r(t) = a + s·t/(2π). t is the angular parameter, a is the initial radius, s is the distance between turns, r(t) is the radial function. The magnetic field is computed using the Biot–Savart–Laplace law. The calculation reduces to a single integral over t, evaluated numerically using Simpson’s method.",
+        "usage": "Uses Simpson integral"
+    },
+    "HelmholtzRings": {
+        "title": "Helmholtz Rings",
+        "icon": "⭕⭕",
+        "badge": "Analytic formulas",
+        "action": "Open",
+        "subtitle": "Coaxial rings (z-axis)",
+        "fullText": "The model is represented as two circular current ribbons carrying currents in the same direction. The rings are positioned along the z-axis and separated symmetrically by a distance of r/2 in the positive and negative directions. Parameters: r — ring radius; w — ribbon width The magnetic field is computed using the Biot–Savart–Laplace law. An elementary current element is a circular ribbon of width dw. The calculation is reduced to a double integral: an integral over the circumference, and an integral over the ribbon width w. One of the integrals has an analytical solution, while the other is evaluated using the Simpson method.",
+        "usage": "Uses Simpson integral"
+    }
+
+}
+

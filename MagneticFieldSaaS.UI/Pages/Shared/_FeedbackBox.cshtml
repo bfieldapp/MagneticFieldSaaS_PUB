@@ -1,0 +1,140 @@
+﻿@using System.Globalization
+@using System.Reflection
+@using MagneticFieldSaaS.UI.Models
+@model FeedbackBoxModel
+
+@{
+    var success = TempData["FeedbackSuccess"] as string;
+    var error = TempData["FeedbackError"] as string;
+
+    string ToInvariantString(object? value)
+    {
+        if (value is null) return string.Empty;
+
+        return value switch
+        {
+            double d => d.ToString("G17", CultureInfo.InvariantCulture),
+            float f => f.ToString("G9", CultureInfo.InvariantCulture),
+            decimal m => m.ToString(CultureInfo.InvariantCulture),
+            IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
+            _ => value.ToString() ?? string.Empty
+        };
+    }
+
+    string pageKey = Model.PageKey ?? "Page";
+}
+
+<hr class="my-4" />
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="d-flex align-items-start justify-content-between gap-3">
+            <div>
+                <h5 class="card-title mb-1">Feedback</h5>
+                <p class="text-muted small mb-3">
+                    Tell us what works, what’s missing, or what you’d like to improve on this page.
+                </p>
+            </div>
+            <span class="badge bg-light text-secondary border">@pageKey</span>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(success))
+        {
+            <div class="alert alert-success py-2">@success</div>
+        }
+        @if (!string.IsNullOrWhiteSpace(error))
+        {
+            <div class="alert alert-danger py-2">@error</div>
+        }
+
+        <form method="post" asp-page-handler="@Model.Handler">
+            <!-- which page is this feedback for -->
+            <input type="hidden" name="PageKey" value="@pageKey" />
+
+            <div class="row g-3">
+                <div class="col-12 col-lg-6">
+                    <label class="form-label" for="FeedbackType">Type</label>
+                    <select class="form-select" id="FeedbackType" name="FeedbackType">
+                        <option value="">Select type…</option>
+                        <option value="Bug">Bug</option>
+                        <option value="Feature">Feature</option>
+                        <option value="Question">Question</option>
+                    </select>
+                    <div class="form-text">Helps us triage your feedback faster.</div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <label class="form-label d-block">Rating</label>
+
+                    <!-- 1..5 rating, sent as FeedbackRating -->
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        @for (var i = 1; i <= 5; i++)
+                        {
+                            <div class="form-check form-check-inline m-0">
+                                <input class="form-check-input"
+                                       type="radio"
+                                       name="Rating"
+                                       id="FeedbackRating_@i"
+                                       value="@i" />
+                                <label class="form-check-label" for="FeedbackRating_@i">@i</label>
+                            </div>
+                        }
+                        <span class="text-muted small ms-1">(1 = poor, 5 = excellent)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <label class="form-label" for="FeedbackMessage">Your feedback</label>
+                <textarea class="form-control" rows="4"
+                          id="FeedbackMessage"
+                          name="FeedbackMessage"
+                          maxlength="@Model.MaxLength"
+                          placeholder="Example: It would be great to add a preset for common parameters..."></textarea>
+                <div class="form-text">Max @Model.MaxLength characters.</div>
+            </div>
+
+            @if (Model.ShowEmail)
+            {
+                <div class="mt-3">
+                    <label class="form-label" for="FeedbackEmail">Email (optional)</label>
+                    <input class="form-control"
+                           id="FeedbackEmail"
+                           name="FeedbackEmail"
+                           placeholder="you@example.com" />
+                </div>
+            }
+
+            <div class="form-check mt-3">
+                <input class="form-check-input"
+                       type="checkbox"
+                       id="IncludeInputSnapshot"
+                       name="IncludeInputSnapshot"
+                       value="true"
+                @(Model.DefaultIncludeSnapshot ? "checked" : "") />
+                <label class="form-check-label" for="IncludeInputSnapshot">
+                    Include current parameters snapshot
+                </label>
+            </div>
+
+            <!-- SNAPSHOT: generate hidden fields for all public properties of Snapshot -->
+            @if (Model.Snapshot != null)
+            {
+                var props = Model.Snapshot.GetType()
+                .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(p => p.CanRead && p.GetIndexParameters().Length == 0);
+
+                foreach (var p in props)
+                {
+                    var name = $"{Model.SnapshotPrefix}.{p.Name}";
+                    var value = ToInvariantString(p.GetValue(Model.Snapshot));
+                    <input type="hidden" name="@name" value="@value" />
+                }
+            }
+
+            <div class="mt-3 d-flex justify-content-end gap-2">
+                <button type="submit" class="btn btn-primary">Submit</button>
+            </div>
+        </form>
+    </div>
+</div>

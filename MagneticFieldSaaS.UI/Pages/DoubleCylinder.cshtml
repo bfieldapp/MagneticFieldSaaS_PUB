@@ -1,0 +1,179 @@
+﻿@page
+@model MagneticFieldSaaS.UI.Pages.DoubleCylinderModel
+@{
+    ViewData["Title"] = "Double Cylinder Magnetic Field";
+}
+
+<div class="container py-3" data-mf-page>
+
+    <h1>@Model.Description?.Title Magnetic Field</h1>
+
+    <p class="text-muted">
+        @Model.Description?.FullText
+    </p>
+
+    <div class="row g-4">
+        <div class="alert alert-info py-2 small mb-3">
+            <strong>Units:</strong> All calculations are performed in the
+            <em>Gaussian (CGS)</em> system.
+        </div>
+        <!-- LEFT COLUMN — FORM -->
+        <div class="col-md-6 col-lg-5">
+
+            <form method="post" class="row g-3" data-mf-form>
+                <div class="col-md-3">
+                    <label asp-for="Input.CurrentI" class="form-label"></label>
+                    <input asp-for="Input.CurrentI"
+                           type="number"
+                           class="form-control"/>
+                    <span asp-validation-for="Input.CurrentI" class="text-danger small"></span>
+                    <div class="form-text">I/sm</div>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="Input.H" class="form-label"></label>
+                    <input asp-for="Input.H"  class="form-control" />
+                    <span asp-validation-for="Input.H" class="text-danger small"></span>
+                    <div class="form-text">sm</div>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="Input.InnerRadius" class="form-label"></label>
+                    <input asp-for="Input.InnerRadius"  class="form-control" />
+                    <span asp-validation-for="Input.InnerRadius" class="text-danger small"></span>
+                    <div class="form-text">sm</div>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="Input.OuterRadius" class="form-label"></label>
+                    <input asp-for="Input.OuterRadius" type="number" class="form-control" />
+                    <span asp-validation-for="Input.OuterRadius" class="text-danger small"></span>
+                    <div class="form-text">sm</div>
+                </div>
+                <h5 class="mt-3">Move the field source</h5>
+                <div class="col-md-4">
+                    <label asp-for="Input.MoveX" class="form-label"></label>
+                    <input asp-for="Input.MoveX" type="number" class="form-control" />
+                    <span asp-validation-for="Input.MoveX" class="text-danger small"></span>
+                    <div class="form-text">sm</div>
+                   
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Input.MoveY" class="form-label"></label>
+                    <input asp-for="Input.MoveY" type="number" class="form-control" />
+                    <span asp-validation-for="Input.MoveY" class="text-danger small"></span>
+                    <div class="form-text">sm</div>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Input.MoveZ" class="form-label"></label>
+                    <input asp-for="Input.MoveZ" type="number" class="form-control" />
+                    <span asp-validation-for="Input.MoveZ" class="text-danger small"></span>
+                    <div class="form-text">sm</div>
+                </div>
+                <h5 class="mt-3">Observation point</h5>
+
+                <div class="col-md-4">
+                    <label asp-for="Input.X" class="form-label"></label>
+                    <input asp-for="Input.X" type="number" class="form-control" />
+                    <span asp-validation-for="Input.X" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Input.Y" class="form-label"></label>
+                    <input asp-for="Input.Y" type="number" class="form-control" />
+                    <span asp-validation-for="Input.Y" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Input.Z" class="form-label"></label>
+                    <input asp-for="Input.Z" type="number" class="form-control" />
+                    <span asp-validation-for="Input.Z" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Input.Steps" class="form-label"></label>
+                    <input asp-for="Input.Steps" type="number" class="form-control" readonly />
+                    <span asp-validation-for="Input.Steps" class="text-danger small"></span>
+                    <div class="form-text">Even number for Simpson's rule (e.g. 2000).</div>
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        Calculate
+                    </button>
+                    <button type="button"
+                            class="btn btn-outline-secondary ms-2"
+                            data-mf-clear>
+                        Clear All
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" data-mf-reset>
+                        Reset Defaults
+                    </button>
+                </div>
+            </form>
+            <div id="calc-error">
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+            {
+                <div class="alert alert-danger mt-3">
+                    @Model.ErrorMessage
+                </div>
+            }
+            </div>
+            <div id="calc-result">
+            @if (Model.Result != null)
+            {
+                <div data-mf-result>
+                    <partial name="_FieldResult" model="Model.Result" />
+                </div>
+
+                <script>
+                    (function () {
+                        let presets = JSON.parse(localStorage.getItem("mf_presets") || "[]");
+
+                        const preset = {
+                            title: "Double Cylinder",
+                            type: "Coaxial inner & outer radii",
+                            summary: `I=@Model.Input.CurrentI, h=@Model.Input.H, r=[@Model.Input.InnerRadius..@Model.Input.OuterRadius], origin=(@Model.Input.MoveX,@Model.Input.MoveY,@Model.Input.MoveZ), point=(@Model.Input.X,@Model.Input.Y,@Model.Input.Z)`,
+                            url: "/DoubleCylinder" +
+                                "?CurrentI=@Model.Input.CurrentI" +
+                                "&H=@Model.Input.H" +
+                                "&InnerRadius=@Model.Input.InnerRadius" +
+                                "&OuterRadius=@Model.Input.OuterRadius" +
+                                "&MoveX=@Model.Input.MoveX" +
+                                "&MoveY=@Model.Input.MoveY" +
+                                "&MoveZ=@Model.Input.MoveZ" +
+                                "&X=@Model.Input.X" +
+                                "&Y=@Model.Input.Y" +
+                                "&Z=@Model.Input.Z" +
+                                "&Steps=@Model.Input.Steps"
+                        };
+
+                        presets.unshift(preset);
+                        presets = presets.slice(0, 6);
+                        localStorage.setItem("mf_presets", JSON.stringify(presets));
+                    })();
+                </script>
+            }
+            </div>
+
+
+        </div>
+
+        <!-- RIGHT COLUMN — IMAGE -->
+        <div class="col-md-6 col-lg-7">
+            <partial name="_DoubleCylinderDiagram" />
+        </div>
+    </div>
+
+    <partial name="_FeedbackBox" model='new MagneticFieldSaaS.UI.Models.FeedbackBoxModel("DoubleCylinder", Model.Input, "Input")' />
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+
+

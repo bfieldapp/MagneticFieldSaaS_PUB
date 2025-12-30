@@ -1,0 +1,54 @@
+﻿------------------------------------------------------------
+UTC: 2025-12-20 22:21:07
+PageKey: Helix
+Type: Question
+Rating: 5/5
+Path: /Helix
+IP: ::1
+UserAgent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0
+Message:
+xgsdfx
+
+InputSnapshot (JSON):
+{
+  "CurrentI": 1,
+  "Radius": 2,
+  "K": 0.5,
+  "TStart": 0,
+  "TEnd": 6.283185307179586,
+  "Steps": 2000,
+  "X": 0,
+  "Y": 0,
+  "Z": 0,
+  "MoveX": 0,
+  "MoveY": 0,
+  "MoveZ": 0
+}
+
+------------------------------------------------------------
+UTC: 2025-12-27 18:50:59
+PageKey: Helix
+Type: Feature
+Rating: 5/5
+Path: /Helix
+IP: ::1
+UserAgent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0
+Message:
+adfetweryeu
+
+InputSnapshot (JSON):
+{
+  "CurrentI": 1,
+  "Radius": 2,
+  "K": 0.5,
+  "TStart": 0,
+  "TEnd": 6.283185307179586,
+  "Steps": 2000,
+  "X": 0,
+  "Y": 0,
+  "Z": 0,
+  "MoveX": 0,
+  "MoveY": 0,
+  "MoveZ": 0
+}
+

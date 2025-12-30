@@ -1,0 +1,68 @@
+﻿@* Pages/Shared/_HelixDiagram.cshtml *@
+<div class="card shadow-sm hx-diagram-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <strong>Helix Model</strong>
+            <div class="small text-muted">
+                Current-carrying helical curve, axis along z
+            </div>
+        </div>
+
+@*         <div class="btn-group btn-group-sm" role="group" aria-label="Diagram view selector">
+            <!-- По умолчанию активен Top view -->
+            <button type="button"
+                    class="btn btn-outline-secondary active"
+                    data-hx-view="top">
+                Top view
+            </button>
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    data-hx-view="3d">
+                3D view
+            </button>
+        </div> *@
+    </div>
+
+    <div class="card-body">
+        <div class="hx-diagram-container">
+            <img src="~/images/s_fields/single_helix.png" height="400px" />
+        </div>
+
+        <p class="text-muted small mt-2 mb-0">
+            Helical current curve with axis along z. For k &gt; 0 the helix is right-handed; For k &lt; 0 the helix is left-handed.
+        </p>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const card = document.querySelector('.hx-diagram-card');
+        if (!card) return;
+
+        const buttons = card.querySelectorAll('button[data-hx-view]');
+        const views = {
+            top: document.getElementById('hx-view-top'),
+            "3d": document.getElementById('hx-view-3d')
+        };
+
+        buttons.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const view = this.getAttribute('data-hx-view'); // "top" или "3d"
+
+                // переключаем active у кнопок
+                buttons.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                // показать нужный view
+                Object.keys(views).forEach(key => {
+                    if (!views[key]) return;
+                    if (key === view) {
+                        views[key].classList.add('hx-view-active');
+                    } else {
+                        views[key].classList.remove('hx-view-active');
+                    }
+                });
+            });
+        });
+    });
+</script>

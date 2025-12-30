@@ -1,0 +1,187 @@
+﻿@page
+@model PrivacyModel
+@{
+    ViewData["Title"] = "Privacy Policy";
+}
+<h1>@ViewData["Title"]</h1>
+
+    <style>
+        body {
+            margin: 0;
+            background: #fff;
+        }
+
+        svg {
+            width: 100vw;
+            height: 100vh;
+            display: block;
+        }
+
+        .axis {
+            stroke: black;
+            stroke-width: 0.5;
+            marker-end: url(#arrowhead);
+        }
+
+        .cyl {
+            stroke: gray;
+            stroke-width: 1;
+            fill: none;
+        }
+
+        .wall-line {
+            stroke: gray;
+            stroke-width: 1;
+        }
+
+        .current-arrow {
+            fill: none;
+            stroke-width: 2;
+            marker-end: url(#arrowheadCurr);
+        }
+
+        .label {
+            font-family: sans-serif;
+            font-size: 10pt;
+        }
+    </style>
+
+    <svg id="svg" viewBox="-2 -2 5 5" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <marker id="arrowhead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 z" fill="black" />
+            </marker>
+            <marker id="arrowheadCurr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 z" fill="black" />
+            </marker>
+        </defs>
+    </svg>
+
+    <script>
+        const svg = document.getElementById('svg');
+        const scale = 1;
+        const R1 = 0.4 * scale;
+        const R2 = 0.7 * scale;
+        const h = 1.2 * scale;
+        const k = 0.5; // угол "наклона" для косой проекции
+        const svgNS = "http://www.w3.org/2000/svg";
+
+        function P(x, y, z) {
+          return {
+            X: (x + k*z),
+            Y: (y + k*z)
+          };
+        }
+
+        function makeEllipse(r, z, cls) {
+          const c = P(0, 0, z);
+          const el = document.createElementNS(svgNS, "ellipse");
+          el.setAttribute("cx", c.X);
+          el.setAttribute("cy", c.Y);
+          el.setAttribute("rx", r);
+          el.setAttribute("ry", r * (1 - k));
+          el.setAttribute("class", cls);
+          return el;
+        }
+
+        function drawLine(x1, y1, z1, x2, y2, z2, cls, color) {
+          const p1 = P(x1, y1, z1);
+          const p2 = P(x2, y2, z2);
+          const ln = document.createElementNS(svgNS, "line");
+          ln.setAttribute("x1", p1.X);
+          ln.setAttribute("y1", p1.Y);
+          ln.setAttribute("x2", p2.X);
+          ln.setAttribute("y2", p2.Y);
+          ln.setAttribute("class", cls);
+          if (color) ln.setAttribute("stroke", color);
+          svg.appendChild(ln);
+        }
+
+        function drawText(x, y, z, text, color = "black") {
+          const p = P(x, y, z);
+          const t = document.createElementNS(svgNS, "text");
+          t.setAttribute("x", p.X + 0.02);
+          t.setAttribute("y", p.Y + 0.02);
+          t.setAttribute("fill", color);
+          t.setAttribute("class", "label");
+          t.textContent = text;
+          svg.appendChild(t);
+        }
+
+        function drawAxes() {
+          drawLine(-1.2, -1.2, 0, 1.4, -1.2, 0, "axis");
+          drawLine(-1.2, -1.2, 0, -1.2, 1.4, 0, "axis");
+          drawLine(0, 0, 0, 0, 0, 1.6, "axis");
+          drawText(1.5, -1.2, 0, "x");
+          drawText(-1.2, 1.5, 0, "y");
+          drawText(0, 0, 1.7, "z");
+        }
+
+        function drawWallLines() {
+          [0, Math.PI].forEach(theta => {
+            [R1, R2].forEach(r => {
+              const x = r * Math.cos(theta);
+              const y = r * Math.sin(theta);
+              drawLine(x, y, 0, x, y, h, "wall-line");
+            });
+          });
+        }
+
+        function drawCurrentsRing(r, z, n, color, clockwise = true) {
+          for (let i = 0; i < n; i++) {
+            const t0 = 2 * Math.PI * (i / n);
+            const t1 = t0 + (clockwise ? -0.5 : 0.5) * (2 * Math.PI / n);
+            const p0 = P(r * Math.cos(t0), r * Math.sin(t0), z);
+            const p1 = P(r * Math.cos(t1), r * Math.sin(t1), z);
+            const arc = document.createElementNS(svgNS, "path");
+            const sweep = clockwise ? 0 : 1;
+            arc.setAttribute("d", `M ${p0.X} ${p0.Y} A ${r} ${r*(1-k)} 0 0 ${sweep} ${p1.X} ${p1.Y}`);
+            arc.setAttribute("stroke", color);
+            arc.setAttribute("class", "current-arrow");
+            svg.appendChild(arc);
+          }
+        }
+
+        function drawCurrentsVertical() {
+          const phi = [0, Math.PI];
+          const sides = [
+            { r: R1, color: "blue", up: true },
+            { r: R1, color: "blue", up: true },
+            { r: R2, color: "red", up: false },
+            { r: R2, color: "red", up: false }
+          ];
+          sides.forEach((s, idx) => {
+            const a = phi[idx % 2];
+            const x = s.r * Math.cos(a);
+            const y = s.r * Math.sin(a);
+            const p1 = P(x, y, s.up ? 0 : h);
+            const p2 = P(x, y, s.up ? h : 0);
+            const ln = document.createElementNS(svgNS, "line");
+            ln.setAttribute("x1", p1.X);
+            ln.setAttribute("y1", p1.Y);
+            ln.setAttribute("x2", p2.X);
+            ln.setAttribute("y2", p2.Y);
+            ln.setAttribute("stroke", s.color);
+            ln.setAttribute("class", "current-arrow");
+            ln.setAttribute("marker-end", "url(#arrowheadCurr)");
+            svg.appendChild(ln);
+          });
+        }
+
+        drawAxes();
+        svg.appendChild(makeEllipse(R1, 0, "cyl"));
+        svg.appendChild(makeEllipse(R2, 0, "cyl"));
+        svg.appendChild(makeEllipse(R1, h, "cyl"));
+        svg.appendChild(makeEllipse(R2, h, "cyl"));
+        drawWallLines();
+        drawCurrentsRing(R1, h, 6, "blue", true);
+        drawCurrentsRing(R2, h, 6, "red", false);
+        drawCurrentsRing(R1, 0, 6, "blue", false);
+        drawCurrentsRing(R2, 0, 6, "red", true);
+        drawCurrentsVertical();
+        drawText(0.5, 0, h+0.05, "Внутренний цилиндр (I > 0, по часовой)", "blue");
+        drawText(0.8, 0, h+0.05, "Наружный цилиндр (I < 0, против часовой)", "red");
+        drawText(0, 0, 0.8, "Ось трубы совпадает с z", "black");
+    </script>
+
+

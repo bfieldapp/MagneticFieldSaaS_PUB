@@ -1,0 +1,189 @@
+﻿@* @model MagneticFieldSaaS.UI.Models.FieldResponse
+
+<div class="card mt-4">
+    <div class="card-header">
+        Resulting magnetic field
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Bx</dt>
+            <dd class="col-sm-9">@Model.Bx</dd>
+
+            <dt class="col-sm-3">By</dt>
+            <dd class="col-sm-9">@Model.By</dd>
+
+            <dt class="col-sm-3">Bz</dt>
+            <dd class="col-sm-9">@Model.Bz</dd>
+
+            <dt class="col-sm-3">|B|</dt>
+            <dd class="col-sm-9">@Model.B</dd>
+        </dl>
+    </div>
+</div>
+ *@
+
+
+@model MagneticFieldSaaS.UI.Models.FieldResponse
+
+@{
+    // Unique suffix to avoid any accidental ID collisions (even though usually it's one result per page)
+    var uid = Guid.NewGuid().ToString("N");
+}
+
+<div class="card mt-4" id="field-result-card-@uid">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Resulting magnetic field</span>
+
+        <!-- Small units note (works as "info/title") -->
+        <span class="badge bg-light text-secondary border"
+              data-bs-toggle="tooltip"
+              data-bs-placement="left"
+              title="All calculations are done in the Gaussian (CGS) system.">
+            Gaussian (CGS)
+        </span>
+    </div>
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Bx</dt>
+            <dd class="col-sm-9">
+                <span id="bx-@uid"
+                      data-base="@Model.Bx">@Model.Bx</span>
+            </dd>
+
+            <dt class="col-sm-3">By</dt>
+            <dd class="col-sm-9">
+                <span id="by-@uid"
+                      data-base="@Model.By">@Model.By</span>
+            </dd>
+
+            <dt class="col-sm-3">Bz</dt>
+            <dd class="col-sm-9">
+                <span id="bz-@uid"
+                      data-base="@Model.Bz">@Model.Bz</span>
+            </dd>
+
+            <dt class="col-sm-3">|B|</dt>
+            <dd class="col-sm-9">
+                <span id="b-@uid"
+                      data-base="@Model.B">@Model.B</span>
+            </dd>
+        </dl>
+
+        <hr class="my-3" />
+
+        <div class="d-flex flex-wrap align-items-end gap-2">
+            <div class="me-2">
+                <div class="fw-semibold">Current proportionality coefficient</div>
+                <div class="text-muted small">
+                    Multiplies the resulting field linearly (B′ = k·B). Useful for quick current scaling.
+                </div>
+            </div>
+
+            <div style="min-width: 220px;">
+                <label class="form-label small mb-1" for="coef-@uid">Coefficient (k)</label>
+                <input id="coef-@uid"
+                       type="number"
+                       step="0.01"
+                       value="1"
+                       class="form-control form-control-sm" />
+            </div>
+
+            <div class="pb-1">
+                <button type="button" class="btn btn-sm btn-outline-primary" id="apply-@uid">
+                    Recalculate
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="reset-@uid">
+                    Reset
+                </button>
+            </div>
+        </div>
+
+        <div class="mt-2 small text-muted" id="coef-hint-@uid"></div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const uid = "@uid";
+
+        const coefInput = document.getElementById(`coef-${uid}`);
+        const btnApply  = document.getElementById(`apply-${uid}`);
+        const btnReset  = document.getElementById(`reset-${uid}`);
+        const hint      = document.getElementById(`coef-hint-${uid}`);
+
+        const bxEl = document.getElementById(`bx-${uid}`);
+        const byEl = document.getElementById(`by-${uid}`);
+        const bzEl = document.getElementById(`bz-${uid}`);
+        const bEl  = document.getElementById(`b-${uid}`);
+
+        function parseBase(el) {
+            const v = parseFloat(el.dataset.base);
+            return Number.isFinite(v) ? v : 0;
+        }
+
+        function formatNumber(v) {
+            if (!Number.isFinite(v)) return "NaN";
+            const abs = Math.abs(v);
+            if (abs !== 0 && (abs >= 1e6 || abs < 1e-4)) return v.toExponential(6);
+            return v.toPrecision(17);
+        }
+
+        const baseBx = parseBase(bxEl);
+        const baseBy = parseBase(byEl);
+        const baseBz = parseBase(bzEl);
+        const baseB  = parseBase(bEl);
+
+        function apply() {
+            const k = parseFloat(coefInput.value);
+
+            if (!Number.isFinite(k)) {
+                hint.textContent = "Please enter a valid numeric coefficient.";
+                hint.className = "mt-2 small text-danger";
+                return;
+            }
+
+            // bxEl.textContent = formatNumber(baseBx * k);
+            // byEl.textContent = formatNumber(baseBy * k);
+            // bzEl.textContent = formatNumber(baseBz * k);
+            // bEl.textContent  = formatNumber(baseB  * k);
+            bxEl.textContent = baseBx * k;
+            byEl.textContent = baseBy * k;
+            bzEl.textContent = baseBz * k;
+            bEl.textContent  = baseB  * k;
+
+            hint.textContent = `Applied k = ${k}.`;
+            hint.className = "mt-2 small text-muted";
+        }
+
+        function reset() {
+            coefInput.value = 1;
+            // bxEl.textContent = formatNumber(baseBx);
+            // byEl.textContent = formatNumber(baseBy);
+            // bzEl.textContent = formatNumber(baseBz);
+            // bEl.textContent  = formatNumber(baseB);
+
+            bxEl.textContent = baseBx;
+            byEl.textContent = baseBy;
+            bzEl.textContent = baseBz;
+            bEl.textContent  = baseB;
+
+            hint.textContent = "Reset to k = 1.";
+            hint.className = "mt-2 small text-muted";
+        }
+
+        btnApply.addEventListener("click", apply);
+        btnReset.addEventListener("click", reset);
+
+        // Optional: apply on Enter
+        coefInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                apply();
+            }
+        });
+
+        // Initialize display formatting
+        reset();
+    })();
+</script>
+

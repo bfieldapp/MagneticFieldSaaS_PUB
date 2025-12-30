@@ -1,0 +1,50 @@
+﻿<div class="card shadow-sm as-diagram-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <strong>Archimedes Spiral Model</strong>
+            <div class="small text-muted">Planar spiral in the XY plane</div>
+        </div>
+
+@*         <div class="btn-group btn-group-sm" role="group" aria-label="Diagram view selector">
+            <button type="button" class="btn btn-outline-secondary active" data-as-view="top">Top view</button>
+            <button type="button" class="btn btn-outline-secondary" data-as-view="3d">3D view</button>
+        </div> *@
+    </div>
+
+    <div class="card-body">
+        <div class="as-diagram-container">
+            <img src="~/images/s_fields/archimedes spiral.png" height="400px" />
+        </div>
+
+        <p class="text-muted small mt-2 mb-0">
+            A flat Archimedean spiral located at the origin; the current flows counterclockwise.
+        </p>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const card = document.querySelector('.as-diagram-card');
+        if (!card) return;
+
+        const buttons = card.querySelectorAll('button[data-as-view]');
+        const views = {
+            top: document.getElementById('as-view-top'),
+            "3d": document.getElementById('as-view-3d')
+        };
+
+        buttons.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const view = this.getAttribute('data-as-view');
+
+                buttons.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                Object.keys(views).forEach(key => {
+                    if (!views[key]) return;
+                    views[key].classList.toggle('as-view-active', key === view);
+                });
+            });
+        });
+    });
+</script>

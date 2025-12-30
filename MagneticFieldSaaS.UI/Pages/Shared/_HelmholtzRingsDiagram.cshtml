@@ -1,0 +1,52 @@
+﻿<div class="card shadow-sm hr-diagram-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <strong>Helmholtz Rings</strong>
+            <div class="small text-muted">Two coaxial circular ribbons. The current flows counterclockwise </div>
+        </div>
+
+@*         <div class="btn-group btn-group-sm" role="group">
+            <button type="button" class="btn btn-outline-secondary active" data-hr-view="top">Top view</button>
+            <button type="button" class="btn btn-outline-secondary" data-hr-view="3d">3D view</button>
+        </div> *@
+    </div>
+
+    <div class="card-body">
+        <div class="hr-diagram-container">
+
+            <img src="~/images/s_fields/helmholtz rings.gif" height="400px" />
+
+        </div>
+
+        <p class="text-muted small mt-2 mb-0">
+            Two circular ribbons carrying current in the same direction. The configuration produces a highly uniform field near the center.
+        </p>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const card = document.querySelector('.hr-diagram-card');
+        if (!card) return;
+
+        const buttons = card.querySelectorAll('button[data-hr-view]');
+        const views = {
+            top: document.getElementById('hr-view-top'),
+            "3d": document.getElementById('hr-view-3d')
+        };
+
+        buttons.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const view = this.getAttribute('data-hr-view');
+
+                buttons.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                Object.keys(views).forEach(key => {
+                    if (!views[key]) return;
+                    views[key].classList.toggle('hr-view-active', key === view);
+                });
+            });
+        });
+    });
+</script>

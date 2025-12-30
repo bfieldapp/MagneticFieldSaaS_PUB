@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.13.35818.85
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MagneticFieldSaaS", "MagneticFieldSaaS\MagneticFieldSaaS.csproj", "{C77D765C-D6B2-48A1-A1AB-6A25D5198C90}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MagneticFieldSaaS.UI", "MagneticFieldSaaS.UI\MagneticFieldSaaS.UI.csproj", "{06DC9E9F-9CDA-44C3-B7F1-A5E21BF63AD7}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{C77D765C-D6B2-48A1-A1AB-6A25D5198C90}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C77D765C-D6B2-48A1-A1AB-6A25D5198C90}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C77D765C-D6B2-48A1-A1AB-6A25D5198C90}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C77D765C-D6B2-48A1-A1AB-6A25D5198C90}.Release|Any CPU.Build.0 = Release|Any CPU
+		{06DC9E9F-9CDA-44C3-B7F1-A5E21BF63AD7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{06DC9E9F-9CDA-44C3-B7F1-A5E21BF63AD7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{06DC9E9F-9CDA-44C3-B7F1-A5E21BF63AD7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{06DC9E9F-9CDA-44C3-B7F1-A5E21BF63AD7}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {8270B6C2-321F-4C08-B5BD-2EB58B0EF754}
+	EndGlobalSection
+EndGlobal

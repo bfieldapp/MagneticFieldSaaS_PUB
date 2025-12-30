@@ -1,0 +1,70 @@
+﻿@* Pages/Shared/_RectangularRibbonDiagram.cshtml *@
+<div class="card shadow-sm rr-diagram-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <strong>Rectangular Ribbon Model</strong>
+            <div class="small text-muted">
+                Current-carrying rectangular ribbon 
+            </div>
+        </div>
+
+@*         <div class="btn-group btn-group-sm" role="group" aria-label="Diagram view selector">
+            <button type="button"
+                    class="btn btn-outline-secondary active"
+                    data-rr-view="top">
+                Top view
+            </button>
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    data-rr-view="3d">
+                3D view
+            </button>
+        </div> *@
+    </div>
+
+    <div class="card-body">
+        <div class="rr-diagram-container">
+
+            <img src="~/images/s_fields/rectangular_ribbon.gif" height="400px" />
+
+        </div>
+
+        <p class="text-muted small mt-2 mb-0">
+            The ribbon lies in the XY plane, lower-left corner at the origin. Current flows counter-clockwise along the outer contour.
+        </p>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const card = document.querySelector('.rr-diagram-card');
+        if (!card) return;
+
+        const buttons = card.querySelectorAll('button[data-rr-view]');
+        const views = {
+            top: document.getElementById('rr-view-top'),
+            "3d": document.getElementById('rr-view-3d')
+        };
+
+        buttons.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const view = this.getAttribute('data-rr-view'); // "top" или "3d"
+
+                // active у кнопок
+                buttons.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                // показать нужный view
+                Object.keys(views).forEach(key => {
+                    if (!views[key]) return;
+                    if (key === view) {
+                        views[key].classList.add('rr-view-active');
+                    } else {
+                        views[key].classList.remove('rr-view-active');
+                    }
+                });
+            });
+        });
+    });
+</script>
+

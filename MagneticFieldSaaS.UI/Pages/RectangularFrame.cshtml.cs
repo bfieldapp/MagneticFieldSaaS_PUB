@@ -1,0 +1,114 @@
+﻿using System.Text;
+using System.Text.Json;
+using MagneticFieldSaaS.UI.Models;
+using MagneticFieldSaaS.UI.Services;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using MagneticFieldSaaS.UI.Services.Feedback;
+using MagneticFieldSaaS.UI.Pages.Infrastructure;
+using MagneticFieldSaaS.UI.Services.Content;
+
+
+namespace MagneticFieldSaaS.UI.Pages
+{
+    public class RectangularFrameModel : BaseFeedbackPageModel<RectangularFrameRequest>
+    {
+        private readonly IFieldApiClient _fieldApiClient;
+        private readonly IModelDescriptionProvider _descriptions;
+
+        public ModelDescription? Description { get; private set; }
+        
+        public RectangularFrameModel(
+            IFieldApiClient fieldApiClient,
+            IFeedbackWriter feedbackWriter,
+            ILogger<RectangularFrameModel> logger, 
+            IModelDescriptionProvider descriptions)
+            : base(feedbackWriter, logger)
+        {
+            _fieldApiClient = fieldApiClient;
+            _descriptions = descriptions;
+        }
+
+        [BindProperty]
+        public RectangularFrameRequest Input { get; set; } = new();
+
+        public FieldResponse? Result { get; private set; }
+
+        public string? ErrorMessage { get; private set; }
+
+        public void OnGet()
+        {
+            Description = _descriptions.Get("RectangularFrame");
+
+            if (Request.Query.ContainsKey("CurrentI"))
+            {
+                var q = Request.Query;
+                var ci = System.Globalization.CultureInfo.InvariantCulture;
+
+                Input.CurrentI = double.Parse(q["CurrentI"], ci);
+                Input.Width = double.Parse(q["Width"], ci);
+                Input.Height = double.Parse(q["Height"], ci);
+
+                Input.MoveX = double.Parse(q["MoveX"], ci);
+                Input.MoveY = double.Parse(q["MoveY"], ci);
+                Input.MoveZ = double.Parse(q["MoveZ"], ci);
+
+                Input.X = double.Parse(q["X"], ci);
+                Input.Y = double.Parse(q["Y"], ci);
+                Input.Z = double.Parse(q["Z"], ci);
+
+               return;
+            }
+
+            // Дефолты
+            //Input.CurrentI = 1.0;
+            //Input.Width = 2;
+            //Input.Height = 6;
+
+            //Input.MoveX = -1.0;
+            //Input.MoveY =-3.0;
+            //Input.MoveZ = 0.0;
+
+            //Input.X = 0.0;
+            //Input.Y = 0.0;
+            //Input.Z = 0.5;
+
+            //Input.Steps = 8000;
+        }
+
+        public async Task<IActionResult> OnPostAsync()
+        {
+            Description = _descriptions.Get("RectangularFrame");
+
+            if (!ModelState.IsValid)
+            {
+                ErrorMessage = "Please fix validation errors.";
+                return Page();
+            }
+
+            try
+            {
+                Result = await _fieldApiClient.ComputeRectangularFrameAsync(Input);
+
+                if (Result == null)
+                {
+                    ErrorMessage = "API call failed or returned no data.";
+                }
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = $"Error calling API: {ex.Message}";
+            }
+
+            return Page();
+        }
+
+        public async Task<IActionResult> OnPostFeedbackAsync()
+        {
+            return await HandleFeedbackAsync(Input, "RectangularFrame");
+        }
+
+
+    }
+}
+
